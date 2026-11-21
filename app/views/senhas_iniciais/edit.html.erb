@@ -1,0 +1,111 @@
+<% content_for :page_title, "Definir senha pessoal" %>
+
+<div class="min-h-[75vh] flex items-center justify-center px-4 py-10">
+
+  <div class="w-full max-w-md">
+
+    <div class="text-center mb-8">
+
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500 text-zinc-950 font-black text-xl mb-5 shadow-lg shadow-amber-500/20">
+        GPA
+      </div>
+
+      <h1 class="text-2xl font-bold text-zinc-100">
+        Proteja sua conta
+      </h1>
+
+      <p class="text-sm text-zinc-400 mt-3">
+        Olá, <%= current_user.nome %>!
+      </p>
+
+      <p class="text-sm text-zinc-500 mt-2">
+        Antes de acessar o GPA Engenharia, defina sua senha pessoal.
+      </p>
+
+    </div>
+
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+
+      <% if @usuario.errors.any? %>
+        <div class="mb-6 rounded-xl bg-red-500/10 border border-red-500/30 p-4">
+
+          <p class="text-sm font-semibold text-red-400 mb-2">
+            Não foi possível alterar a senha:
+          </p>
+
+          <ul class="text-sm text-red-300 space-y-1">
+            <% @usuario.errors.full_messages.each do |mensagem| %>
+              <li>• <%= mensagem %></li>
+            <% end %>
+          </ul>
+
+        </div>
+      <% end %>
+
+      <%= form_with url: senha_inicial_path,
+                    scope: :troca_senha,
+                    method: :patch,
+                    class: "space-y-5" do |form| %>
+
+        <div>
+          <%= form.label :senha_atual,
+            "Senha temporária",
+            class: "block text-sm font-medium text-zinc-300 mb-2" %>
+
+          <%= form.password_field :senha_atual,
+            required: true,
+            autocomplete: "current-password",
+            class: "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" %>
+        </div>
+
+        <div>
+          <%= form.label :password,
+            "Nova senha pessoal",
+            class: "block text-sm font-medium text-zinc-300 mb-2" %>
+
+          <%= form.password_field :password,
+            required: true,
+            minlength: 12,
+            autocomplete: "new-password",
+            class: "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" %>
+
+          <p class="text-xs text-zinc-500 mt-2">
+            Utilize pelo menos 12 caracteres. Prefira uma senha longa e exclusiva.
+          </p>
+        </div>
+
+        <div>
+          <%= form.label :password_confirmation,
+            "Confirmar nova senha",
+            class: "block text-sm font-medium text-zinc-300 mb-2" %>
+
+          <%= form.password_field :password_confirmation,
+            required: true,
+            minlength: 12,
+            autocomplete: "new-password",
+            class: "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" %>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4">
+          <p class="text-xs text-amber-200 leading-relaxed">
+            Sua senha pessoal é confidencial. Não a compartilhe com outros funcionários ou administradores.
+          </p>
+        </div>
+
+        <%= form.submit "Definir minha senha",
+          class: "w-full py-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold rounded-xl cursor-pointer transition-colors" %>
+
+      <% end %>
+
+    </div>
+
+    <div class="text-center mt-6">
+      <%= button_to "Sair da minha conta",
+        destroy_user_session_path,
+        method: :delete,
+        class: "text-sm text-zinc-400 hover:text-amber-400 transition-colors" %>
+    </div>
+
+  </div>
+
+</div>

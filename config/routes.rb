@@ -5,13 +5,18 @@ Rails.application.routes.draw do
   # AUTENTICAÇÃO
   # ==========================================
 
-  devise_for :users,
-    path: "",
-    path_names: {
-      sign_in: "login",
-      sign_out: "logout",
-      sign_up: "cadastro"
-    }
+ devise_for :users,
+  path: "",
+  skip: [:registrations],
+  path_names: {
+    sign_in: "login",
+    sign_out: "logout"
+  }
+
+  resource :senha_inicial,
+  only: [:edit, :update],
+  controller: :senhas_iniciais
+
 
   authenticated :user do
     root "dashboard#index", as: :authenticated_root

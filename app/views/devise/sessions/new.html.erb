@@ -1,45 +1,618 @@
-<div class="w-full max-w-sm mx-auto">
-  <!-- Logo -->
-  <div class="text-center mb-8">
-    <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-500 mb-4">
-      <span class="text-2xl font-black text-zinc-900">GPA</span>
-    </div>
-    <h1 class="text-2xl font-bold text-zinc-100">Bem-vindo, <span class="text-amber-400">Técnico!</span></h1>
-    <p class="text-zinc-500 text-sm mt-1">Faça login para acessar o sistema.</p>
-  </div>
+<% content_for :title, "Login | GPA Engenharia" %>
 
-  <!-- Card -->
-  <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-2xl">
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-zinc-300 mb-1.5">E-mail</label>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email",
-              class: "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500",
-              placeholder: "seu@email.com" %>
+<style>
+  /* ==========================================
+     GPA ENGENHARIA - PORTAL TÉCNICO
+     LOGIN RESPONSIVO
+     ========================================== */
+
+  .gpa-login,
+  .gpa-login * {
+    box-sizing: border-box;
+  }
+
+  .gpa-login {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    isolation: isolate;
+    background: #071529;
+    color: #fff;
+    font-family: Inter, ui-sans-serif, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* FUNDO */
+
+  .gpa-login-slide {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.8s ease-in-out;
+    pointer-events: none;
+  }
+
+  .gpa-login-background-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgba(5, 16, 34, 0.38) 0%,
+      rgba(5, 16, 34, 0.16) 55%,
+      rgba(5, 16, 34, 0.04) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* ESTRUTURA */
+
+  .gpa-login-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1440px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 32px 48px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gpa-login-content {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 0;
+  }
+
+  .gpa-login-panel {
+    width: min(100%, 410px);
+    transform: translateX(-10vw);
+  }
+
+  /* CABEÇALHO */
+
+  .gpa-login-heading {
+    margin-bottom: 22px;
+  }
+
+  .gpa-login-heading h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(24px, 2.1vw, 30px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+  }
+
+  .gpa-login-heading p {
+    margin: 9px 0 0;
+    color: #c3cedd;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* CARD */
+
+  .gpa-login-card {
+    width: 100%;
+    padding: 29px;
+    background: rgba(8, 24, 48, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 65px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  .gpa-login-card-title {
+    margin: 0;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+  }
+
+  .gpa-login-card-description {
+    margin: 6px 0 24px;
+    color: #9eafc7;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* FORMULÁRIO */
+
+  .gpa-login-field {
+    margin-bottom: 17px;
+  }
+
+  .gpa-login-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #e5ebf4;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .gpa-login-input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background: rgba(5, 16, 34, 0.8);
+    border: 1px solid #344766;
+    border-radius: 10px;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background 0.2s;
+  }
+
+  .gpa-login-input::placeholder {
+    color: #71829e;
+  }
+
+  .gpa-login-input:focus {
+    border-color: #ffcc16;
+    background: rgba(5, 16, 34, 0.95);
+    box-shadow: 0 0 0 3px rgba(255, 204, 22, 0.12);
+  }
+
+  /* RECUPERAÇÃO DE SENHA */
+
+  .gpa-login-options {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 4px 0 22px;
+  }
+
+  .gpa-login-forgot {
+    color: #ffd43b;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .gpa-login-forgot:hover {
+    color: #ffe587;
+    text-decoration: underline;
+  }
+
+  /* BOTÃO */
+
+  .gpa-login-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 16px;
+    background: #ffcc16;
+    border: 0;
+    border-radius: 10px;
+    color: #09162a;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .gpa-login-submit:hover {
+    background: #ffe052;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(255, 204, 22, 0.17);
+  }
+
+  .gpa-login-submit:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* MENSAGENS */
+
+  .gpa-login-alert {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .gpa-login-notice {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #a7f3d0;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* SEGURANÇA */
+
+  .gpa-login-security {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .gpa-login-security-icon {
+    color: #ffcc16;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .gpa-login-security strong {
+    display: block;
+    color: #dce5f2;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .gpa-login-security p {
+    margin: 5px 0 0;
+    color: #8799b3;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  /* RODAPÉ */
+
+  .gpa-login-footer {
+    flex-shrink: 0;
+    padding-top: 12px;
+    text-align: center;
+    color: #acbad0;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* TABLETS */
+
+  @media (max-width: 1024px) {
+    .gpa-login-slide {
+      background-position: 63% top;
+    }
+
+    .gpa-login-inner {
+      padding: 24px;
+    }
+
+    .gpa-login-panel {
+      transform: none;
+    }
+  }
+
+  /* CELULARES */
+
+  @media (max-width: 640px) {
+    .gpa-login-slide {
+      background-position: 68% top;
+    }
+
+    .gpa-login-background-overlay {
+      background: rgba(5, 16, 34, 0.78);
+    }
+
+    .gpa-login-inner {
+      padding: 20px 16px;
+    }
+
+    .gpa-login-content {
+      padding: 24px 0;
+    }
+
+    .gpa-login-panel {
+      max-width: 390px;
+      transform: none;
+    }
+
+    .gpa-login-heading {
+      margin-bottom: 19px;
+      text-align: center;
+    }
+
+    .gpa-login-heading h1 {
+      font-size: 25px;
+    }
+
+    .gpa-login-heading p {
+      font-size: 12px;
+    }
+
+    .gpa-login-card {
+      padding: 23px 20px;
+      border-radius: 18px;
+    }
+
+    .gpa-login-footer {
+      font-size: 10px;
+    }
+  }
+
+  /* TELAS BAIXAS */
+
+  @media (max-height: 760px) and (min-width: 641px) {
+    .gpa-login-inner {
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+
+    .gpa-login-content {
+      padding: 15px 0;
+    }
+
+    .gpa-login-heading {
+      margin-bottom: 14px;
+    }
+
+    .gpa-login-card {
+      padding: 22px 26px;
+    }
+
+    .gpa-login-card-description {
+      margin-bottom: 17px;
+    }
+
+    .gpa-login-field {
+      margin-bottom: 12px;
+    }
+
+    .gpa-login-options {
+      margin-bottom: 15px;
+    }
+
+    .gpa-login-security {
+      margin-top: 16px;
+      padding-top: 14px;
+    }
+  }
+
+  /* ACESSIBILIDADE */
+
+  @media (prefers-reduced-motion: reduce) {
+    .gpa-login-slide,
+    .gpa-login-submit {
+      transition: none;
+    }
+  }
+</style>
+
+<%
+  # Somente imagens realmente existentes.
+  # Evita Propshaft::MissingAssetError.
+
+  nomes_imagens = [
+    "gpa-login-01.png",
+    "gpa-login-bg1.png",
+    "gpa-login-02.png",
+    "gpa-login-03.png"
+  ]
+
+  nomes_disponiveis = nomes_imagens.select do |nome|
+    Rails.root.join("app/assets/images", nome).file?
+  end
+
+  # Se 01 e bg1 existirem, usa apenas 01 para evitar
+  # exibir duas versões da mesma imagem.
+  if nomes_disponiveis.include?("gpa-login-01.png")
+    nomes_disponiveis.delete("gpa-login-bg1.png")
+  end
+
+  imagens_login = nomes_disponiveis.map { |nome| asset_path(nome) }
+%>
+
+<div
+  class="gpa-login"
+  data-controller="gpa-login"
+  data-gpa-login-interval-value="10000"
+  data-gpa-login-images-value="<%= imagens_login.to_json %>"
+>
+
+  <!-- PRIMEIRA IMAGEM -->
+
+  <div
+    class="gpa-login-slide"
+    data-gpa-login-target="slide"
+    style="<%= imagens_login.first.present? ? "background-image: url('#{imagens_login.first}'); opacity: 1;" : "opacity: 0;" %>"
+    aria-hidden="true"
+  ></div>
+
+  <!-- SEGUNDA IMAGEM -->
+
+  <div
+    class="gpa-login-slide"
+    data-gpa-login-target="slide"
+    style="opacity: 0;"
+    aria-hidden="true"
+  ></div>
+
+  <!-- CONTRASTE -->
+
+  <div class="gpa-login-background-overlay"></div>
+
+  <!-- CONTEÚDO -->
+
+  <div class="gpa-login-inner">
+
+    <main class="gpa-login-content">
+
+      <section class="gpa-login-panel" aria-labelledby="gpa-login-titulo">
+
+        <div class="gpa-login-heading">
+
+          <h1 id="gpa-login-titulo">
+            Bem-vindo Tecnico GPA.
+          </h1>
+
+          <p>
+            Entre com suas credenciais para continuar.
+          </p>
+
         </div>
 
-        <div>
-          <label class="block text-sm font-medium text-zinc-300 mb-1.5">Senha</label>
-          <%= f.password_field :password, autocomplete: "current-password",
-              class: "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500",
-              placeholder: "••••••••" %>
-        </div>
+        <div class="gpa-login-card">
 
-        <div class="flex items-center justify-between">
-          <label class="flex items-center gap-2 text-sm text-zinc-400 cursor-pointer">
-            <%= f.check_box :remember_me, class: "rounded border-zinc-700 bg-zinc-800 text-amber-500 focus:ring-amber-500" %>
-            Lembrar-me
-          </label>
-          <% if devise_mapping.recoverable? && controller_name != "passwords" && controller_name != "registrations" %>
-            <%= link_to "Esqueci minha senha", new_password_path(resource_name), class: "text-sm text-amber-400 hover:text-amber-300" %>
+          <h2 class="gpa-login-card-title">
+            Acessar minha conta
+          </h2>
+
+          <p class="gpa-login-card-description">
+            Área exclusiva para profissionais autorizados.
+          </p>
+
+          <% if flash[:alert].present? %>
+            <div class="gpa-login-alert" role="alert">
+              <%= flash[:alert] %>
+            </div>
           <% end %>
+
+          <% if flash[:notice].present? %>
+            <div class="gpa-login-notice" role="status">
+              <%= flash[:notice] %>
+            </div>
+          <% end %>
+
+          <!-- FORMULÁRIO DE LOGIN -->
+
+          <%= form_for(
+            resource,
+            as: resource_name,
+            url: session_path(resource_name)
+          ) do |f| %>
+
+            <!-- E-MAIL -->
+
+            <div class="gpa-login-field">
+
+              <%= f.label :email,
+                "E-mail",
+                class: "gpa-login-label" %>
+
+              <%= f.email_field :email,
+                autofocus: true,
+                autocomplete: "username",
+                required: true,
+                class: "gpa-login-input",
+                placeholder: "seu@email.com" %>
+
+            </div>
+
+            <!-- SENHA -->
+
+            <div class="gpa-login-field">
+
+              <%= f.label :password,
+                "Senha",
+                class: "gpa-login-label" %>
+
+              <%= f.password_field :password,
+                autocomplete: "current-password",
+                required: true,
+                class: "gpa-login-input",
+                placeholder: "Digite sua senha" %>
+
+            </div>
+
+            <!-- RECUPERAÇÃO DE SENHA -->
+
+            <div class="gpa-login-options">
+
+              <% if devise_mapping.recoverable? %>
+
+                <%= link_to(
+                  "Esqueci minha senha",
+                  new_password_path(resource_name),
+                  class: "gpa-login-forgot"
+                ) %>
+
+              <% end %>
+
+            </div>
+
+            <!-- ENTRAR -->
+
+            <%= f.submit(
+              "Entrar no Portal",
+              class: "gpa-login-submit"
+            ) %>
+
+          <% end %>
+
+          <!-- ACESSO RESTRITO -->
+
+          <div class="gpa-login-security">
+
+            <svg
+              class="gpa-login-security-icon"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+
+            <div>
+
+              <strong>Acesso restrito</strong>
+
+              <p>
+                Este ambiente é destinado exclusivamente
+                aos profissionais autorizados pela GPA Engenharia.
+              </p>
+
+            </div>
+
+          </div>
+
         </div>
 
-        <%= f.submit "Entrar", class: "w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-zinc-900 font-bold rounded-xl transition-colors cursor-pointer mt-2" %>
-      </div>
-    <% end %>
+      </section>
+
+    </main>
+
+    <footer class="gpa-login-footer">
+      © <%= Date.current.year %> GPA Engenharia.
+      Todos os direitos reservados.
+    </footer>
+
   </div>
 
-  <p class="text-center text-xs text-zinc-600 mt-6">&copy; <%= Date.today.year %> GPA Engenharia &mdash; Versão 1.0.0</p>
 </div>

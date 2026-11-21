@@ -11,6 +11,25 @@
     </div>
   <% end %>
 
+   <% if @user.persisted? %>
+  <div class="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+
+    <%= form.check_box :forcar_troca_senha,
+      class: "mt-1 rounded border-zinc-600 bg-zinc-800 text-amber-500 focus:ring-amber-500" %>
+
+    <div>
+      <%= form.label :forcar_troca_senha,
+        "Exigir troca de senha",
+        class: "text-sm font-semibold text-zinc-200" %>
+
+      <p class="text-xs text-zinc-400 mt-1">
+        O funcionário precisará definir uma senha pessoal antes de continuar utilizando o sistema.
+      </p>
+    </div>
+
+  </div>
+<% end %>
+
   <div>
     <%= form.label :nome, "Nome", class: "block text-sm text-zinc-300 mb-1" %>
     <%= form.text_field :nome,
@@ -36,6 +55,29 @@
       {},
       class: "w-full px-4 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-zinc-100 focus:outline-none focus:border-amber-500" %>
   </div>
+
+  <% if @user.persisted? %>
+  <div class="rounded-xl border border-zinc-700 bg-zinc-900 p-4">
+
+    <label class="flex cursor-pointer items-center gap-3">
+
+      <%= form.check_box :ativo,
+        class: "h-5 w-5 rounded border-zinc-600 bg-zinc-800 text-amber-500 focus:ring-amber-500" %>
+
+      <span>
+        <strong class="block text-sm text-zinc-100">
+          Conta ativa
+        </strong>
+
+        <small class="mt-1 block text-xs text-zinc-400">
+          Desmarque para suspender o acesso deste usuário.
+        </small>
+      </span>
+
+    </label>
+
+  </div>
+<% end %>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <div>
